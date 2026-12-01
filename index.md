@@ -90,7 +90,7 @@ NGC・PCGS・Numista・Google 検索などのリンクを押すと、利用者�
 内容を変えるときは、このページを更新し、最終更新日を改めます。
 
 ### 9. お問い合わせ
-[連絡先メールアドレス]
+[dirtycherry32768@gmail.com]
 
 ---
 
@@ -178,4 +178,4 @@ The app shows no ads and uses no analytics tools.
 If this policy changes, this page will be updated along with the "Last updated" date.
 
 ### 9. Contact
-[contact email address]
+[dirtycherry32768@gmail.com]
