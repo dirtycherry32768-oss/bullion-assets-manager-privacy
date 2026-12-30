@@ -71,6 +71,10 @@
   .pick img { width:24px; height:24px; }
   .pick button[aria-pressed="true"] { border-color:var(--gold); background:rgba(201,162,39,.16); }
   .flip { padding:5px 14px; }
+  .edges { margin-top:8px; gap:6px; }
+  .edges .lbl { font-size:13px; color:#9fb0c2; margin-right:2px; }
+  .edges button { background:none; border:1px solid rgba(255,255,255,.16); color:#c8d2dc; border-radius:999px; padding:3px 11px; font:inherit; font-size:13px; cursor:pointer; }
+  .edges button[aria-pressed="true"] { border-color:var(--gold); color:#fff; }
   .hint { display:none; margin:10px auto 0; max-width:30em; text-align:center; font-size:13px; color:#9fb0c2; }
   .coins.is3d ~ .hint { display:block; }
   .coins .shadow { position:absolute; left:14%; right:6%; bottom:2%; height:16%; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0)); }
@@ -175,7 +179,14 @@
           </div>
           <button type="button" id="flip" class="flip"><span data-l="en">Flip</span><span data-l="ja">裏返す</span></button>
         </div>
-        <p class="hint"><span data-l="en">Drag the coin to turn it. In the app, your own front and back photos become a coin like this.</span><span data-l="ja">コインはドラッグで回せます。アプリでは、撮った表と裏の写真がこのようなコインになります。</span></p>
+        <div class="ctl edges" role="group" aria-label="Edge">
+          <span class="lbl" data-l="en">Edge</span><span class="lbl" data-l="ja">縁</span>
+          <button type="button" data-e="reeded" aria-pressed="true"><span data-l="en">Reeded</span><span data-l="ja">ギザ</span></button>
+          <button type="button" data-e="plain"><span data-l="en">Plain</span><span data-l="ja">平ら</span></button>
+          <button type="button" data-e="lettered"><span data-l="en">Lettered</span><span data-l="ja">文字入り</span></button>
+          <button type="button" data-e="decorated"><span data-l="en">Decorated</span><span data-l="ja">模様</span></button>
+        </div>
+        <p class="hint"><span data-l="en">Drag the coin to turn it. In the app, your own front and back photos become a coin like this, and an edge photo can be used for the rim.</span><span data-l="ja">コインはドラッグで回せます。アプリでは、撮った表と裏の写真がこのようなコインになり、縁は縁の写真も使えます。</span></p>
         <div class="spec">
           <dl>
             <dt data-l="en">Weight</dt><dt data-l="ja">重さ</dt><dd data-k="w">33.93 g</dd>

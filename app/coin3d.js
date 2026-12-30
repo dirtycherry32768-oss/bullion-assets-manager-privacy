@@ -15,21 +15,42 @@ const METALS = {
 function ok() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
 }
-if (box && canvas && ok()) start();
 
 function lang() { return document.documentElement.lang === 'ja' ? 'ja' : 'en'; }
 
-function edgeTexture(c0, c1) {
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 32;
+// Edge styles: reeded, plain, lettered (edge inscription), decorated. In the app, an edge photo can be used instead.
+function edgeTexture(kind, c0, c1, label) {
+  const W = 2048, H = 64, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d');
-  for (let x = 0; x < cv.width; x += 4) {
-    const grd = g.createLinearGradient(x, 0, x + 4, 0);
-    grd.addColorStop(0, c1); grd.addColorStop(0.5, c0); grd.addColorStop(1, c1);
-    g.fillStyle = grd; g.fillRect(x, 0, 4, cv.height);
-  }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = 2; t.anisotropy = 4;
+  const base = g.createLinearGradient(0, 0, 0, H); base.addColorStop(0, c1); base.addColorStop(.5, c0); base.addColorStop(1, c1);
+  g.fillStyle = base; g.fillRect(0, 0, W, H);
+  if (kind === 'reeded') {
+    for (let x = 0; x < W; x += 5) {
+      const grd = g.createLinearGradient(x, 0, x + 5, 0);
+      grd.addColorStop(0, c1); grd.addColorStop(.5, c0); grd.addColorStop(1, c1);
+      g.fillStyle = grd; g.fillRect(x, 0, 5, H);
+    }
+  } else if (kind === 'lettered') {
+    g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, 0, W, H);
+    g.font = '700 34px Archivo, sans-serif'; g.textBaseline = 'middle';
+    const t = label + '   \u2605   ', w = g.measureText(t).width;
+    for (let x = 10; x < W; x += w) {
+      g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(t, x + 1, H / 2 + 1);
+      g.fillStyle = c1; g.fillText(t, x, H / 2);
+    }
+  } else if (kind === 'decorated') {
+    for (let x = 0; x < W; x += 32) {
+      g.fillStyle = c1; g.beginPath(); g.moveTo(x + 16, 10); g.lineTo(x + 28, H / 2); g.lineTo(x + 16, H - 10); g.lineTo(x + 4, H / 2); g.closePath(); g.fill();
+      g.fillStyle = c0; g.beginPath(); g.arc(x + 16, H / 2, 4, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = c1; g.fillRect(0, 3, W, 3); g.fillRect(0, H - 6, W, 3);
+  } // plain: base gradient only
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8;
+  t.repeat.x = kind === 'reeded' ? 2 : 1;
   return t;
 }
+const LABELS = { au: '1 OZ FINE GOLD', ag: '1 OZ FINE SILVER', pt: '1 OZ FINE PLATINUM' };
+let edgeKind = 'reeded';
 
 function backTexture(tint) {
   const s = 1024, cv = document.createElement('canvas'); cv.width = cv.height = s;
@@ -101,7 +122,8 @@ function start() {
     front.center.set(0.5, 0.5); front.rotation = Math.PI / 2;
     const back = backTexture(m.tint); back.flipY = false; back.center.set(0.5, 0.5); back.repeat.set(-1, 1); back.rotation = -Math.PI / 2;
     const face = (map) => new THREE.MeshPhysicalMaterial({ map, metalness: 0.35, roughness: 0.28, clearcoat: 0.6, clearcoatRoughness: 0.15, envMapIntensity: 0.9 });
-    const edge = new THREE.MeshStandardMaterial({ map: edgeTexture(m.edge[0], m.edge[1]), metalness: 1, roughness: 0.32, color: new THREE.Color(m.tint) });
+    const etex = edgeTexture(edgeKind, m.edge[0], m.edge[1], LABELS[id]);
+    const edge = new THREE.MeshStandardMaterial({ map: etex, bumpMap: etex, bumpScale: 2, metalness: edgeKind === 'plain' ? 0.9 : 1, roughness: edgeKind === 'plain' ? 0.18 : 0.32, color: new THREE.Color(m.tint) });
     if (mesh) { coin.remove(mesh); mesh.material.forEach((x) => { x.map && x.map.dispose(); x.dispose(); }); }
     mesh = new THREE.Mesh(geo, [edge, face(front), face(back)]);
     mesh.rotation.x = Math.PI / 2;
@@ -125,6 +147,11 @@ function start() {
     build(b.dataset.m); target.y = Math.round(target.y / (Math.PI * 2)) * Math.PI * 2;
   }));
   document.addEventListener('bam-lang', () => build(current));
+  document.querySelectorAll('.edges button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.edges button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    edgeKind = b.dataset.e; build(current);
+    target.y = Math.round(target.y / Math.PI) * Math.PI + Math.PI / 2 - 0.25; target.x = -0.25; idle = 0; // show the edge
+  }));
 
   // rotation state: drag to turn, flip button, gentle sway when idle
   const rot = { x: -0.12, y: -0.35 }, target = { x: -0.12, y: -0.35 };
@@ -166,3 +193,5 @@ function start() {
   tick();
   window.__coin3d = { set: (y) => { target.y = rot.y = y; }, build };
 }
+
+if (box && canvas && ok()) { try { start(); } catch (e) { box.classList.remove('is3d'); } }
