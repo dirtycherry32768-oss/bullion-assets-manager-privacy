@@ -39,6 +39,7 @@
   .bar { display:flex; justify-content:space-between; align-items:center; padding:18px 0; }
   .brand { display:flex; align-items:center; gap:10px; font-weight:600; font-variation-settings:"wdth" 110; }
   .brand img { width:32px; height:32px; border-radius:8px; }
+  .lang { white-space:nowrap; }
   .lang button { background:none; border:1px solid rgba(255,255,255,.25); color:#c8d0da; padding:4px 12px; border-radius:999px; font:inherit; font-size:14px; cursor:pointer; margin-left:6px; }
   .lang button[aria-pressed="true"] { color:#fff; border-color:var(--gold); }
   .hero-in { display:grid; grid-template-columns:1.05fr .95fr; gap:40px; align-items:center; padding:40px 0 72px; }
@@ -53,8 +54,13 @@
   .store.main small { color:var(--muted); }
   .store.off { opacity:.5; }
   .coin-wrap { position:relative; display:grid; place-items:center; }
-  .coin-wrap svg { width:min(440px,100%); height:auto; filter:drop-shadow(0 30px 40px rgba(0,0,0,.45)); }
-  .spec { position:absolute; right:-2%; bottom:-6%; background:rgba(13,20,28,.8); border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:12px 16px; font-size:14px; line-height:1.5; }
+  .coins { position:relative; width:min(520px,100%); aspect-ratio:1/1; }
+  .coins .c { position:absolute; height:auto; transition:transform .5s cubic-bezier(.2,.7,.2,1); will-change:transform; }
+  .c-pt { width:52%; left:0; top:4%; filter:drop-shadow(10px 18px 18px rgba(0,0,0,.55)) brightness(.92); transform:rotate(-12deg); }
+  .c-ag { width:56%; right:0; top:0; filter:drop-shadow(10px 18px 20px rgba(0,0,0,.55)) brightness(.95); transform:rotate(9deg); }
+  .c-au { width:66%; left:17%; top:30%; filter:drop-shadow(14px 26px 26px rgba(0,0,0,.6)); }
+  .coins .shadow { position:absolute; left:14%; right:6%; bottom:2%; height:16%; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0)); }
+  .spec { position:absolute; right:-2%; bottom:-2%; z-index:2; background:rgba(13,20,28,.8); border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:12px 16px; font-size:14px; line-height:1.5; }
   .spec dl { margin:0; display:grid; grid-template-columns:auto auto; column-gap:18px; }
   .spec dt { color:#9fb0c2; } .spec dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
   .spec .melt { color:var(--gold); font-weight:700; }
@@ -66,6 +72,11 @@
   .split { display:grid; grid-template-columns:.9fr 1.1fr; gap:56px; align-items:start; }
 
   .calc { background:#fff; border:1px solid var(--rule); border-radius:14px; padding:26px; }
+  .metals { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
+  .metals button { display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 6px 10px; background:var(--paper); border:1px solid var(--rule); border-radius:12px; font:inherit; font-size:14px; color:var(--ink); cursor:pointer; }
+  .metals button img { width:64px; height:64px; filter:drop-shadow(0 4px 5px rgba(0,0,0,.3)); transition:transform .3s; }
+  .metals button[aria-pressed="true"] { border-color:var(--gold); background:#fff; box-shadow:0 0 0 1px var(--gold) inset; }
+  .metals button[aria-pressed="true"] img { transform:scale(1.08); }
   .row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
   label { display:block; font-size:14px; color:var(--muted); margin-bottom:5px; }
   input, select { width:100%; font:inherit; font-size:18px; padding:9px 11px; border:1px solid var(--rule); border-radius:8px; background:var(--paper); color:var(--ink); font-variant-numeric:tabular-nums; }
@@ -80,7 +91,7 @@
   .chip { background:#e6ebf0; color:var(--ink); border-radius:6px; padding:3px 10px; font-size:15px; }
   .hits { margin:16px 0 0; padding:0; list-style:none; }
   .hits li { display:grid; grid-template-columns:56px 1fr; gap:14px; align-items:center; padding:12px 0; border-top:1px solid rgba(255,255,255,.12); }
-  .thumb { width:56px; height:56px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #f4f6f8, #9aa4ae 70%, #6f7a85); box-shadow:inset 0 0 0 3px rgba(255,255,255,.35); }
+  .thumb { width:56px; height:56px; filter:drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
   .hits b { display:block; font-weight:600; }
   .hits span { color:#a9b6c4; font-size:14px; }
   .cap { margin:10px 0 0; font-size:13px; color:#8fa0b2; }
@@ -103,9 +114,10 @@
   footer p { margin:0 0 8px; max-width:60em; }
 
   @media (max-width:860px) {
+    .brand { font-size:15px; }
     .hero-in, .split { grid-template-columns:1fr; }
     .hero-in { padding-top:8px; }
-    .coin-wrap svg { width:min(300px,80%); }
+    .coins { width:min(340px,88%); }
     .spec { position:static; margin-top:-14px; }
     .ledger { grid-template-columns:1fr; }
     section.s { padding:64px 0; }
@@ -134,27 +146,18 @@
         </div>
       </div>
       <div class="coin-wrap">
-        <svg viewBox="0 0 400 400" role="img" aria-label="A silver coin">
-          <defs>
-            <radialGradient id="face" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fbfcfd"/><stop offset=".45" stop-color="#cfd5dc"/><stop offset=".8" stop-color="#8f99a4"/><stop offset="1" stop-color="#6c7682"/></radialGradient>
-            <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".5" stop-color="#8b95a1"/><stop offset="1" stop-color="#dfe4e9"/></linearGradient>
-          </defs>
-          <circle cx="200" cy="200" r="190" fill="url(#rim)"/>
-          <circle cx="200" cy="200" r="186" fill="none" stroke="#7d8792" stroke-width="7" stroke-dasharray="2.2 2.2" opacity=".6"/>
-          <circle cx="200" cy="200" r="168" fill="url(#face)"/>
-          <circle cx="200" cy="200" r="150" fill="none" stroke="#7f8995" stroke-width="1.5" stroke-dasharray="2 5" opacity=".7"/>
-          <text x="200" y="232" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="104" fill="#6b7581" opacity=".55" style="font-variation-settings:'wdth' 90">Ag</text>
-          <text x="200" y="282" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="28" fill="#59636e" style="font-variation-settings:'wdth' 125">1 OZ  .999</text>
-          <path id="arc" d="M70 200a130 130 0 0 1 260 0" fill="none"/>
-          <text font-family="Archivo, sans-serif" font-size="19" font-weight="600" fill="#5d6772" letter-spacing="6"><textPath href="#arc" startOffset="50%" text-anchor="middle">FINE SILVER</textPath></text>
-          <ellipse cx="150" cy="120" rx="70" ry="30" fill="#fff" opacity=".28" transform="rotate(-28 150 120)"/>
-        </svg>
+        <div class="coins" id="coins">
+          <span class="shadow"></span>
+          <img class="c c-pt" src="coin-platinum-720.webp" width="720" height="717" alt="" fetchpriority="high">
+          <img class="c c-ag" src="coin-silver-720.webp" width="720" height="721" alt="">
+          <img class="c c-au" src="coin-gold-720.webp" width="720" height="717" alt="">
+        </div>
         <div class="spec">
           <dl>
-            <dt data-l="en">Weight</dt><dt data-l="ja">重さ</dt><dd>31.10 g</dd>
-            <dt data-l="en">Fineness</dt><dt data-l="ja">品位</dt><dd>.999</dd>
-            <dt data-l="en">Net silver</dt><dt data-l="ja">正味の銀</dt><dd>31.07 g</dd>
-            <dt class="melt" data-l="en">Melt value at 30/oz</dt><dt class="melt" data-l="ja">地金価値（1オンス30の場合）</dt><dd class="melt">29.97</dd>
+            <dt data-l="en">Weight</dt><dt data-l="ja">重さ</dt><dd>33.93 g</dd>
+            <dt data-l="en">Fineness</dt><dt data-l="ja">品位</dt><dd>.9167</dd>
+            <dt data-l="en">Net gold</dt><dt data-l="ja">正味の金</dt><dd>31.10 g</dd>
+            <dt class="melt" data-l="en">Melt value at 2,600/oz</dt><dt class="melt" data-l="ja">地金価値（1オンス2,600の場合）</dt><dd class="melt">2,600.09</dd>
           </dl>
         </div>
       </div>
@@ -172,6 +175,11 @@
         <p class="intro" data-l="ja">地金価値は「重さ × 品位 × 相場」です。ここで試してみてください。アプリでは相場が自動で更新され、コレクション全体の合計と、買った値段との差まで出します。</p>
       </div>
       <div class="calc">
+        <div class="metals" role="group" aria-label="Example coins">
+          <button type="button" data-m="ag" aria-pressed="true"><img src="coin-silver-240.webp" alt=""><span data-l="en">1 oz silver</span><span data-l="ja">銀貨 1オンス</span></button>
+          <button type="button" data-m="au"><img src="coin-gold-240.webp" alt=""><span data-l="en">1 oz gold</span><span data-l="ja">金貨 1オンス</span></button>
+          <button type="button" data-m="pt"><img src="coin-platinum-240.webp" alt=""><span data-l="en">1 oz platinum</span><span data-l="ja">プラチナ貨 1オンス</span></button>
+        </div>
         <div class="row">
           <div><label for="w"><span data-l="en">Weight</span><span data-l="ja">重さ</span></label><input id="w" inputmode="decimal" value="31.103"></div>
           <div><label for="u"><span data-l="en">Unit</span><span data-l="ja">単位</span></label><select id="u"><option value="g">g</option><option value="oz">troy oz</option></select></div>
@@ -184,8 +192,8 @@
           <div><div class="k" data-l="en">Melt value</div><div class="k" data-l="ja">地金価値</div><div class="net" id="net"></div></div>
           <div class="v" id="melt" aria-live="polite">—</div>
         </div>
-        <p class="fine" data-l="en">The spot price is an example you can change, not a live quote. The result is in the same currency as the price you type.</p>
-        <p class="fine" data-l="ja">相場は書き換えられる例の値で、今の相場ではありません。結果は、入れた相場と同じ通貨で出ます。</p>
+        <p class="fine" data-l="en">Weights and fineness are those of these coins. The spot price is an example you can change, not a live quote. The result is in the same currency as the price you type.</p>
+        <p class="fine" data-l="ja">重さと品位は、写真のコインのものです。相場は書き換えられる例の値で、今の相場ではありません。結果は、入れた相場と同じ通貨で出ます。</p>
       </div>
     </div>
   </section>
@@ -199,10 +207,11 @@
         <p class="intro" data-l="ja">お持ちの PDF カタログを取り込むと、国・年号・額面・材質・重さ・KM 番号などで、最大12冊をまとめて検索できます。見つかった項目は写真つきで並び、ページを開くとそのコインを枠で囲みます。索引は端末の中で作ります。</p>
       </div>
       <div class="search">
-        <div class="field"><span class="chip">1964</span><span class="chip" data-l="en">quarter</span><span class="chip" data-l="ja">25セント</span><span class="chip" data-l="en">silver</span><span class="chip" data-l="ja">銀</span><span class="chip">6.25 g</span></div>
+        <div class="field"><span class="chip" data-l="en">United States</span><span class="chip" data-l="ja">アメリカ</span><span class="chip" data-l="en">1 oz</span><span class="chip" data-l="ja">1オンス</span><span class="chip" data-l="en">bullion</span><span class="chip" data-l="ja">地金型</span></div>
         <ul class="hits">
-          <li><div class="thumb"></div><div><b data-l="en">United States, 25 cents, 1964</b><b data-l="ja">アメリカ　25セント　1964年</b><span data-l="en">Silver .900, 6.25 g</span><span data-l="ja">銀 .900、6.25 g</span></div></li>
-          <li><div class="thumb"></div><div><b data-l="en">United States, 25 cents, 1964 D</b><b data-l="ja">アメリカ　25セント　1964年 D</b><span data-l="en">Silver .900, 6.25 g</span><span data-l="ja">銀 .900、6.25 g</span></div></li>
+          <li><img class="thumb" src="coin-silver-240.webp" alt=""><div><b data-l="en">United States, 1 dollar, 2006</b><b data-l="ja">アメリカ　1ドル　2006年</b><span data-l="en">Silver .999, 31.10 g</span><span data-l="ja">銀 .999、31.10 g</span></div></li>
+          <li><img class="thumb" src="coin-gold-240.webp" alt=""><div><b data-l="en">United States, 50 dollars, 2006</b><b data-l="ja">アメリカ　50ドル　2006年</b><span data-l="en">Gold .9167, 33.93 g</span><span data-l="ja">金 .9167、33.93 g</span></div></li>
+          <li><img class="thumb" src="coin-platinum-240.webp" alt=""><div><b data-l="en">United States, 100 dollars, 2005</b><b data-l="ja">アメリカ　100ドル　2005年</b><span data-l="en">Platinum .9995, 31.12 g</span><span data-l="ja">プラチナ .9995、31.12 g</span></div></li>
         </ul>
         <p class="cap" data-l="en">Illustration. No catalog data is included with the app.</p>
         <p class="cap" data-l="ja">画面はイメージです。アプリにカタログのデータは入っていません。</p>
@@ -263,6 +272,8 @@
   <div class="wrap">
     <p data-l="en">"KM" refers to catalog numbers (KM#). Bullion Assets Manager is an independent app and is not affiliated with any catalog publisher. Please use PDFs you have obtained legitimately.</p>
     <p data-l="ja">「KM」はカタログ番号（KM#）を指す名称です。本アプリは個人が開発したもので、カタログの発行元とは関係がありません。正当に入手した PDF をご利用ください。</p>
+    <p data-l="en">Coin photos: United States Mint, public domain, via Wikimedia Commons. Their use does not mean the United States Mint endorses this app.</p>
+    <p data-l="ja">コインの写真：アメリカ合衆国造幣局（パブリックドメイン、ウィキメディア・コモンズより）。写真の使用は、造幣局が本アプリを推薦していることを意味しません。</p>
     <p><a href="../"><span data-l="en">Privacy policy</span><span data-l="ja">プライバシーポリシー</span></a>&emsp;© TYM software</p>
   </div>
 </footer>
@@ -291,6 +302,25 @@
     calc();
   }
   document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.set); }); });
+  var P = { ag:{w:'31.103',f:'0.999',p:'30'}, au:{w:'33.931',f:'0.9167',p:'2600'}, pt:{w:'31.120',f:'0.9995',p:'950'} };
+  document.querySelectorAll('.metals button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var m = P[b.dataset.m]; document.getElementById('w').value = m.w; document.getElementById('f').value = m.f; document.getElementById('p').value = m.p; document.getElementById('u').value = 'g';
+      document.querySelectorAll('.metals button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      calc();
+    });
+  });
+  var coins = document.getElementById('coins');
+  if (coins && !matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(pointer:fine)').matches) {
+    var base = { 'c-pt':-12, 'c-ag':9, 'c-au':0 };
+    document.querySelector('.hero').addEventListener('pointermove', function (e) {
+      var r = coins.getBoundingClientRect(), dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+      coins.querySelectorAll('.c').forEach(function (c, i) {
+        var k = (i + 1) * 6;
+        c.style.transform = 'translate(' + (dx * k).toFixed(1) + 'px,' + (dy * k).toFixed(1) + 'px) rotate(' + (base[c.classList[1]] + dx * 4).toFixed(1) + 'deg)';
+      });
+    });
+  }
   ['w', 'f', 'p', 'u'].forEach(function (id) { document.getElementById(id).addEventListener('input', calc); });
   set(lang === 'ja' ? 'ja' : 'en');
 })();
