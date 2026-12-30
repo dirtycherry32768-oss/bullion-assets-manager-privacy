@@ -59,8 +59,22 @@
   .c-pt { width:52%; left:0; top:4%; filter:drop-shadow(10px 18px 18px rgba(0,0,0,.55)) brightness(.92); transform:rotate(-12deg); }
   .c-ag { width:56%; right:0; top:0; filter:drop-shadow(10px 18px 20px rgba(0,0,0,.55)) brightness(.95); transform:rotate(9deg); }
   .c-au { width:66%; left:17%; top:30%; filter:drop-shadow(14px 26px 26px rgba(0,0,0,.6)); }
+  #coin3d { position:absolute; inset:-6%; width:112%; height:112%; touch-action:pan-y; cursor:grab; opacity:0; transition:opacity .6s; z-index:1; }
+  #coin3d:active { cursor:grabbing; }
+  .coins.is3d #coin3d { opacity:1; }
+  .coins.is3d .c, .coins.is3d .shadow { opacity:0; pointer-events:none; }
+  .coins .c { transition:transform .5s cubic-bezier(.2,.7,.2,1), opacity .6s; }
+  .ctl { display:none; gap:10px; align-items:center; justify-content:center; margin-top:14px; flex-wrap:wrap; }
+  .coins.is3d ~ .ctl { display:flex; }
+  .pick { display:flex; gap:6px; }
+  .pick button, .flip { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.2); color:#e9eef3; border-radius:999px; padding:5px 12px 5px 6px; font:inherit; font-size:14px; cursor:pointer; }
+  .pick img { width:24px; height:24px; }
+  .pick button[aria-pressed="true"] { border-color:var(--gold); background:rgba(201,162,39,.16); }
+  .flip { padding:5px 14px; }
+  .hint { display:none; margin:10px auto 0; max-width:30em; text-align:center; font-size:13px; color:#9fb0c2; }
+  .coins.is3d ~ .hint { display:block; }
   .coins .shadow { position:absolute; left:14%; right:6%; bottom:2%; height:16%; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0)); }
-  .spec { position:absolute; right:-2%; bottom:-2%; z-index:2; background:rgba(13,20,28,.8); border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:12px 16px; font-size:14px; line-height:1.5; }
+  .spec { position:absolute; right:-3%; top:2%; z-index:2; background:rgba(13,20,28,.8); border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:12px 16px; font-size:14px; line-height:1.5; }
   .spec dl { margin:0; display:grid; grid-template-columns:auto auto; column-gap:18px; }
   .spec dt { color:#9fb0c2; } .spec dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
   .spec .melt { color:var(--gold); font-weight:700; }
@@ -118,7 +132,7 @@
     .hero-in, .split { grid-template-columns:1fr; }
     .hero-in { padding-top:8px; }
     .coins { width:min(340px,88%); }
-    .spec { position:static; margin-top:-14px; }
+    .spec { position:static; margin-top:14px; }
     .ledger { grid-template-columns:1fr; }
     section.s { padding:64px 0; }
   }
@@ -147,17 +161,27 @@
       </div>
       <div class="coin-wrap">
         <div class="coins" id="coins">
+          <canvas id="coin3d" aria-label="3D coin. Drag to turn."></canvas>
           <span class="shadow"></span>
           <img class="c c-pt" src="coin-platinum-720.webp" width="720" height="717" alt="" fetchpriority="high">
           <img class="c c-ag" src="coin-silver-720.webp" width="720" height="721" alt="">
           <img class="c c-au" src="coin-gold-720.webp" width="720" height="717" alt="">
         </div>
+        <div class="ctl">
+          <div class="pick" role="group" aria-label="Coin">
+            <button type="button" data-m="au" aria-pressed="true"><img src="coin-gold-240.webp" alt=""><span data-l="en">Gold</span><span data-l="ja">金</span></button>
+            <button type="button" data-m="ag"><img src="coin-silver-240.webp" alt=""><span data-l="en">Silver</span><span data-l="ja">銀</span></button>
+            <button type="button" data-m="pt"><img src="coin-platinum-240.webp" alt=""><span data-l="en">Platinum</span><span data-l="ja">プラチナ</span></button>
+          </div>
+          <button type="button" id="flip" class="flip"><span data-l="en">Flip</span><span data-l="ja">裏返す</span></button>
+        </div>
+        <p class="hint"><span data-l="en">Drag the coin to turn it. In the app, your own front and back photos become a coin like this.</span><span data-l="ja">コインはドラッグで回せます。アプリでは、撮った表と裏の写真がこのようなコインになります。</span></p>
         <div class="spec">
           <dl>
-            <dt data-l="en">Weight</dt><dt data-l="ja">重さ</dt><dd>33.93 g</dd>
-            <dt data-l="en">Fineness</dt><dt data-l="ja">品位</dt><dd>.9167</dd>
-            <dt data-l="en">Net gold</dt><dt data-l="ja">正味の金</dt><dd>31.10 g</dd>
-            <dt class="melt" data-l="en">Melt value at 2,600/oz</dt><dt class="melt" data-l="ja">地金価値（1オンス2,600の場合）</dt><dd class="melt">2,600.09</dd>
+            <dt data-l="en">Weight</dt><dt data-l="ja">重さ</dt><dd data-k="w">33.93 g</dd>
+            <dt data-l="en">Fineness</dt><dt data-l="ja">品位</dt><dd data-k="f">.9167</dd>
+            <dt><span data-l="en"><span data-k="metal" data-m="au">Net gold</span><span data-k="metal" data-m="ag" hidden>Net silver</span><span data-k="metal" data-m="pt" hidden>Net platinum</span></span><span data-l="ja"><span data-k="metal" data-m="au">正味の金</span><span data-k="metal" data-m="ag" hidden>正味の銀</span><span data-k="metal" data-m="pt" hidden>正味のプラチナ</span></span></dt><dd data-k="net">31.10 g</dd>
+            <dt class="melt"><span data-l="en">Melt value at <span data-k="spot">2,600</span>/oz</span><span data-l="ja">地金価値（1オンス<span data-k="spot">2,600</span>の場合）</span></dt><dd class="melt" data-k="melt">2,600.09</dd>
           </dl>
         </div>
       </div>
@@ -300,6 +324,7 @@
     document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.set === l); });
     try { localStorage.setItem('bam-lang', l); } catch (e) {}
     calc();
+    document.dispatchEvent(new Event('bam-lang'));
   }
   document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.set); }); });
   var P = { ag:{w:'31.103',f:'0.999',p:'30'}, au:{w:'33.931',f:'0.9167',p:'2600'}, pt:{w:'31.120',f:'0.9995',p:'950'} };
@@ -325,5 +350,6 @@
   set(lang === 'ja' ? 'ja' : 'en');
 })();
 </script>
+<script type="module" src="coin3d.js"></script>
 </body>
 </html>
