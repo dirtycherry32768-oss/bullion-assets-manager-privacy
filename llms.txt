@@ -1,0 +1,30 @@
+# Bullion Assets Manager
+
+> An app for people who keep gold, silver and other precious-metal coins and bullion at home. It records each piece with photos, calculates its melt value from weight, fineness and the live spot price, turns coins into 3D cards and videos to share without showing their value, and searches the user's own PDF coin catalogs by KM number. No account is needed and records stay on the device. Made by TYM software (Japan). Japanese name: コイン地金管理.
+
+## What it does
+
+- Melt value: weight × fineness × spot price for every piece, with a collection total and gain or loss against the purchase price. Gold, silver, platinum and palladium. Prices update automatically.
+- 3D coins: the owner's front and back photos become a 3D coin that can be turned by hand. Round, oval and square pieces (including slabs with rounded corners). Reeded, plain, lettered or decorated edges, or a photo of the real edge.
+- Showcase cards, GIFs and videos: made from the 3D coin or the photos. They never include prices or storage locations.
+- PDF catalog search: imports PDF coin catalogs the user owns and searches up to 12 at once by country, date, denomination, metal, weight or KM number. The app contains no catalog data. Text PDFs work; image-only scans do not.
+- Price alerts, storage folders with QR labels, Face ID and YubiKey lock, encrypted backups, and an inventory PDF for the family.
+- Optional AI identification from photos with the user's own Gemini or OpenAI API key. Nothing is sent to the developer.
+
+## Platforms and price
+
+- iPhone and iPad: https://apps.apple.com/app/id6843788114
+- Windows (Microsoft Store): https://apps.microsoft.com/detail/9P3BW03Z3GSB
+- Android: in testing.
+- Free for up to 50 pieces. A one-time purchase unlocks more pieces and the inventory PDF. No subscription, no ads.
+- Languages: English, Japanese, German, Spanish.
+
+## Pages
+
+- [Product page (English)](https://dirtycherry32768-oss.github.io/bullion-assets-manager-privacy/app/)
+- [Product page (Japanese)](https://dirtycherry32768-oss.github.io/bullion-assets-manager-privacy/app/ja/)
+- [Privacy policy](https://dirtycherry32768-oss.github.io/bullion-assets-manager-privacy/)
+
+## Notes
+
+- "KM" refers to catalog numbers (KM#). The app is independent and not affiliated with any catalog publisher.

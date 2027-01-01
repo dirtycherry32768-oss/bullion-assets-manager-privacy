@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bullion Assets Manager — gold & silver stack tracker, coin collection and PDF catalog search</title>
+<meta name="description" content="Track gold and silver coins and bullion with photos, live melt values and price alerts. Search your own PDF coin catalogs by KM number. No account, no ads; data stays on your device. iPhone, iPad and Windows.">
+<link rel="canonical" href="https://dirtycherry32768-oss.github.io/bullion-assets-manager-privacy/app/">
+<meta property="og:title" content="Bullion Assets Manager">
+<meta property="og:description" content="Know what your stack is worth. Gold & silver tracker, coin collection and PDF catalog search — data stays on your device.">
+<meta property="og:image" content="https://dirtycherry32768-oss.github.io/bullion-assets-manager-privacy/app/icon.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"SoftwareApplication","name":"Bullion Assets Manager","applicationCategory":"FinanceApplication","operatingSystem":"iOS, iPadOS, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"TYM software"},"downloadUrl":["https://apps.apple.com/app/id6843788114","https://apps.microsoft.com/detail/9P3BW03Z3GSB"],"description":"Track gold and silver coins and bullion with photos, live melt values and price alerts, and search your own PDF coin catalogs by KM number. Data stays on your device."},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. There is no sign-up. Your records are stored on your device and are never sent to the developer."}},
+{"@type":"Question","name":"Does the app include a coin catalog?","acceptedAnswer":{"@type":"Answer","text":"No. You import PDF catalogs you own. PDFs that contain text can be searched; scanned image-only PDFs cannot."}},
+{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"The free version holds up to 50 pieces. A one-time purchase unlocks more pieces and inventory PDF export. There is no subscription."}},
+{"@type":"Question","name":"Do I need an AI key?","acceptedAnswer":{"@type":"Answer","text":"Only for identifying coins from photos with AI, which is optional. You can use your own Gemini or OpenAI key; everything else works without one."}}
+]}]}
+</script>
+<style>
+  :root { --tray:#1c2836; --tray-2:#243446; --paper:#eef1f4; --ink:#15202c; --silver:#c5ccd5; --gold:#c9a227; --muted:#5d6b7a; --rule:#cfd6de; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 "Archivo", "Noto Sans JP", system-ui, sans-serif; }
+  html[lang="ja"] body { font-family:"Noto Sans JP", "Archivo", system-ui, sans-serif; line-height:1.8; }
+  a { color:inherit; }
+  :focus-visible { outline:3px solid var(--gold); outline-offset:3px; border-radius:4px; }
+  html[lang="en"] [data-l="ja"], html[lang="ja"] [data-l="en"] { display:none !important; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+
+  .hero { background:radial-gradient(120% 90% at 78% 40%, var(--tray-2) 0%, var(--tray) 60%); color:#f3f5f7; }
+  .bar { display:flex; justify-content:space-between; align-items:center; padding:18px 0; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:600; font-variation-settings:"wdth" 110; }
+  .brand img { width:32px; height:32px; border-radius:8px; }
+  .lang { white-space:nowrap; }
+  .lang button { background:none; border:1px solid rgba(255,255,255,.25); color:#c8d0da; padding:4px 12px; border-radius:999px; font:inherit; font-size:14px; cursor:pointer; margin-left:6px; }
+  .lang button[aria-pressed="true"] { color:#fff; border-color:var(--gold); }
+  .lang a { display:inline-block; border:1px solid rgba(255,255,255,.25); color:#c8d0da; padding:4px 12px; border-radius:999px; font-size:14px; margin-left:6px; text-decoration:none; }
+  .lang a.on { color:#fff; border-color:var(--gold); }
+  .hero-in { display:grid; grid-template-columns:1.05fr .95fr; gap:40px; align-items:center; padding:40px 0 72px; }
+  h1 { margin:0 0 18px; font-weight:800; font-variation-settings:"wdth" 118; font-size:clamp(40px,6.4vw,76px); line-height:.98; letter-spacing:-.015em; }
+  html[lang="ja"] h1 { font-family:"Noto Sans JP", sans-serif; font-weight:700; font-size:clamp(32px,5vw,56px); line-height:1.2; letter-spacing:0; }
+  .lead { margin:0 0 28px; max-width:34em; color:var(--silver); font-size:clamp(17px,1.9vw,20px); }
+  .stores { display:flex; flex-wrap:wrap; gap:10px; }
+  .store { display:inline-flex; flex-direction:column; min-width:170px; padding:10px 18px; border-radius:10px; text-decoration:none; line-height:1.25; border:1px solid rgba(255,255,255,.22); }
+  .store small { font-size:12px; color:#aeb8c4; }
+  .store b { font-size:18px; font-weight:700; }
+  .store.main { background:#f3f5f7; color:var(--ink); border-color:#f3f5f7; }
+  .store.main small { color:var(--muted); }
+  .store.off { opacity:.5; }
+  .coin-wrap { position:relative; display:grid; place-items:center; }
+  .coins { position:relative; width:min(520px,100%); aspect-ratio:1/1; }
+  .coins .c { position:absolute; height:auto; transition:transform .5s cubic-bezier(.2,.7,.2,1); will-change:transform; }
+  .c-pt { width:52%; left:0; top:4%; filter:drop-shadow(10px 18px 18px rgba(0,0,0,.55)) brightness(.92); transform:rotate(-12deg); }
+  .c-ag { width:56%; right:0; top:0; filter:drop-shadow(10px 18px 20px rgba(0,0,0,.55)) brightness(.95); transform:rotate(9deg); }
+  .c-au { width:66%; left:17%; top:30%; filter:drop-shadow(14px 26px 26px rgba(0,0,0,.6)); }
+  #coin3d { position:absolute; inset:-6%; width:112%; height:112%; touch-action:pan-y; cursor:grab; opacity:0; transition:opacity .6s; z-index:1; }
+  #coin3d:active { cursor:grabbing; }
+  .coins.is3d #coin3d { opacity:1; }
+  .coins.is3d .c, .coins.is3d .shadow { opacity:0; pointer-events:none; }
+  .coins .c { transition:transform .5s cubic-bezier(.2,.7,.2,1), opacity .6s; }
+  .ctl { display:none; gap:10px; align-items:center; justify-content:center; margin-top:14px; flex-wrap:wrap; }
+  .coins.is3d ~ .ctl { display:flex; }
+  .pick { display:flex; gap:6px; }
+  .pick button, .flip { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.2); color:#e9eef3; border-radius:999px; padding:5px 12px 5px 6px; font:inherit; font-size:14px; cursor:pointer; }
+  .pick img { width:24px; height:24px; }
+  .pick button[aria-pressed="true"] { border-color:var(--gold); background:rgba(201,162,39,.16); }
+  .flip { padding:5px 14px; }
+  .edges { margin-top:8px; gap:6px; }
+  .edges .lbl { font-size:13px; color:#9fb0c2; margin-right:2px; }
+  .edges button { background:none; border:1px solid rgba(255,255,255,.16); color:#c8d2dc; border-radius:999px; padding:3px 11px; font:inherit; font-size:13px; cursor:pointer; }
+  .edges button[aria-pressed="true"] { border-color:var(--gold); color:#fff; }
+  .hint { display:none; margin:10px auto 0; max-width:30em; text-align:center; font-size:13px; color:#9fb0c2; }
+  .coins.is3d ~ .hint { display:block; }
+  .coins .shadow { position:absolute; left:14%; right:6%; bottom:2%; height:16%; border-radius:50%; background:radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0)); }
+  .spec { position:absolute; right:-3%; top:2%; z-index:2; background:rgba(13,20,28,.8); border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:12px 16px; font-size:14px; line-height:1.5; }
+  .spec dl { margin:0; display:grid; grid-template-columns:auto auto; column-gap:18px; }
+  .spec dt { color:#9fb0c2; } .spec dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
+  .spec .melt { color:var(--gold); font-weight:700; }
+
+  section.s { padding:88px 0; border-bottom:1px solid var(--rule); }
+  h2 { margin:0 0 14px; font-weight:800; font-variation-settings:"wdth" 112; font-size:clamp(28px,3.6vw,42px); line-height:1.08; letter-spacing:-.01em; }
+  html[lang="ja"] h2 { font-weight:700; line-height:1.3; letter-spacing:0; }
+  .intro { margin:0 0 36px; max-width:38em; color:var(--muted); font-size:18px; }
+  .split { display:grid; grid-template-columns:.9fr 1.1fr; gap:56px; align-items:start; }
+
+  .calc { background:#fff; border:1px solid var(--rule); border-radius:14px; padding:26px; }
+  .metals { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
+  .metals button { display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 6px 10px; background:var(--paper); border:1px solid var(--rule); border-radius:12px; font:inherit; font-size:14px; color:var(--ink); cursor:pointer; }
+  .metals button img { width:64px; height:64px; filter:drop-shadow(0 4px 5px rgba(0,0,0,.3)); transition:transform .3s; }
+  .metals button[aria-pressed="true"] { border-color:var(--gold); background:#fff; box-shadow:0 0 0 1px var(--gold) inset; }
+  .metals button[aria-pressed="true"] img { transform:scale(1.08); }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+  label { display:block; font-size:14px; color:var(--muted); margin-bottom:5px; }
+  input, select { width:100%; font:inherit; font-size:18px; padding:9px 11px; border:1px solid var(--rule); border-radius:8px; background:var(--paper); color:var(--ink); font-variant-numeric:tabular-nums; }
+  .out { display:flex; justify-content:space-between; align-items:baseline; gap:12px; border-top:1px solid var(--rule); padding-top:16px; margin-top:6px; }
+  .out .k { color:var(--muted); }
+  .out .v { font-weight:800; font-variation-settings:"wdth" 112; font-size:34px; font-variant-numeric:tabular-nums; }
+  .out .net { font-size:15px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .fine { margin:12px 0 0; font-size:13px; color:var(--muted); }
+
+  .search { background:var(--tray); color:#eef2f6; border-radius:14px; padding:22px; }
+  .field { display:flex; flex-wrap:wrap; gap:8px; background:#fff; border-radius:9px; padding:10px; }
+  .chip { background:#e6ebf0; color:var(--ink); border-radius:6px; padding:3px 10px; font-size:15px; }
+  .hits { margin:16px 0 0; padding:0; list-style:none; }
+  .hits li { display:grid; grid-template-columns:56px 1fr; gap:14px; align-items:center; padding:12px 0; border-top:1px solid rgba(255,255,255,.12); }
+  .thumb { width:56px; height:56px; filter:drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+  .hits b { display:block; font-weight:600; }
+  .hits span { color:#a9b6c4; font-size:14px; }
+  .cap { margin:10px 0 0; font-size:13px; color:#8fa0b2; }
+
+  .ledger { display:grid; grid-template-columns:repeat(2,1fr); column-gap:56px; margin-top:28px; }
+  .ledger div { padding:22px 0; border-top:1px solid var(--rule); }
+  .ledger h3 { margin:0 0 6px; font-size:20px; font-weight:700; font-variation-settings:"wdth" 108; }
+  .ledger p { margin:0; color:var(--muted); }
+
+  .faq { margin-top:24px; }
+  details { border-top:1px solid var(--rule); padding:18px 0; }
+  details:last-child { border-bottom:1px solid var(--rule); }
+  summary { cursor:pointer; font-weight:700; font-size:19px; list-style:none; display:flex; justify-content:space-between; gap:16px; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; color:var(--gold); font-weight:800; transition:transform .2s; }
+  details[open] summary::after { transform:rotate(45deg); }
+  details p { margin:10px 0 0; color:var(--muted); max-width:44em; }
+
+  footer { padding:40px 0 60px; color:var(--muted); font-size:14px; }
+  footer p { margin:0 0 8px; max-width:60em; }
+
+  @media (max-width:860px) {
+    .brand { font-size:15px; }
+    .hero-in, .split { grid-template-columns:1fr; }
+    .hero-in { padding-top:8px; }
+    .coins { width:min(340px,88%); }
+    .spec { position:static; margin-top:14px; }
+    .ledger { grid-template-columns:1fr; }
+    section.s { padding:64px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+  .show .reel { margin:28px 0 0; }
+  .show video { width:100%; height:auto; display:block; border-radius:14px; background:#0b111f; box-shadow:0 18px 40px rgba(12,20,34,.28); }
+  .show figcaption { color:var(--muted); font-size:14px; margin-top:10px; }
+  @media (prefers-reduced-motion: reduce) { .show video { display:none; } .show .reel { background:url(media/cards-poster.webp) center/cover; aspect-ratio:1280/666; border-radius:14px; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><img src="icon.jpg" alt="">Bullion Assets Manager</div>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-set="en">English</button><button type="button" data-set="ja">日本語</button></div>
+    </div>
+    <div class="hero-in">
+      <div>
+        <h1 data-l="en">Know what your stack is worth.</h1>
+        <h1 data-l="ja">手元の金貨・銀貨、<br>いまいくら？</h1>
+        <p class="lead" data-l="en">Photograph each coin and bar, and see its melt value from live gold, silver, platinum and palladium prices. Look coins up in PDF catalogs you own. No account, and nothing leaves your device.</p>
+        <p class="lead" data-l="ja">コインや地金を撮って登録すると、金・銀・プラチナ・パラジウムの相場から、いまの地金価値を計算します。お持ちの PDF カタログで調べることもできます。アカウントは不要で、記録は端末から出ません。</p>
+        <div class="stores">
+          <a class="store main" href="https://apps.apple.com/app/id6843788114"><small data-l="en">iPhone and iPad</small><small data-l="ja">iPhone・iPad</small><b>App Store</b></a>
+          <a class="store" href="https://apps.microsoft.com/detail/9P3BW03Z3GSB"><small>Windows</small><b>Microsoft Store</b></a>
+          <span class="store off"><small data-l="en">Android, coming soon</small><small data-l="ja">Android・近日公開</small><b>Google Play</b></span>
+        </div>
+      </div>
+      <div class="coin-wrap">
+        <div class="coins" id="coins">
+          <canvas id="coin3d" aria-label="3D coin. Drag to turn."></canvas>
+          <span class="shadow"></span>
+          <img class="c c-pt" src="coin-platinum-720.webp" width="720" height="717" alt="" fetchpriority="high">
+          <img class="c c-ag" src="coin-silver-720.webp" width="720" height="721" alt="">
+          <img class="c c-au" src="coin-gold-720.webp" width="720" height="717" alt="">
+        </div>
+        <div class="ctl">
+          <div class="pick" role="group" aria-label="Coin">
+            <button type="button" data-m="au" aria-pressed="true"><img src="coin-gold-240.webp" alt=""><span data-l="en">Gold</span><span data-l="ja">金</span></button>
+            <button type="button" data-m="ag"><img src="coin-silver-240.webp" alt=""><span data-l="en">Silver</span><span data-l="ja">銀</span></button>
+            <button type="button" data-m="pt"><img src="coin-platinum-240.webp" alt=""><span data-l="en">Platinum</span><span data-l="ja">プラチナ</span></button>
+          </div>
+          <button type="button" id="flip" class="flip"><span data-l="en">Flip</span><span data-l="ja">裏返す</span></button>
+        </div>
+        <div class="ctl edges" role="group" aria-label="Edge">
+          <span class="lbl" data-l="en">Edge</span><span class="lbl" data-l="ja">縁</span>
+          <button type="button" data-e="reeded" aria-pressed="true"><span data-l="en">Reeded</span><span data-l="ja">ギザ</span></button>
+          <button type="button" data-e="plain"><span data-l="en">Plain</span><span data-l="ja">平ら</span></button>
+          <button type="button" data-e="lettered"><span data-l="en">Lettered</span><span data-l="ja">文字入り</span></button>
+          <button type="button" data-e="decorated"><span data-l="en">Decorated</span><span data-l="ja">模様</span></button>
+        </div>
+        <p class="hint"><span data-l="en">Drag the coin to turn it. In the app, your own front and back photos become a coin like this, and an edge photo can be used for the rim.</span><span data-l="ja">コインはドラッグで回せます。アプリでは、撮った表と裏の写真がこのようなコインになり、縁は縁の写真も使えます。</span></p>
+        <div class="spec">
+          <dl>
+            <dt data-l="en">Weight</dt><dt data-l="ja">重さ</dt><dd data-k="w">33.93 g</dd>
+            <dt data-l="en">Fineness</dt><dt data-l="ja">品位</dt><dd data-k="f">.9167</dd>
+            <dt><span data-l="en"><span data-k="metal" data-m="au">Net gold</span><span data-k="metal" data-m="ag" hidden>Net silver</span><span data-k="metal" data-m="pt" hidden>Net platinum</span></span><span data-l="ja"><span data-k="metal" data-m="au">正味の金</span><span data-k="metal" data-m="ag" hidden>正味の銀</span><span data-k="metal" data-m="pt" hidden>正味のプラチナ</span></span></dt><dd data-k="net">31.10 g</dd>
+            <dt class="melt"><span data-l="en">Melt value at <span data-k="spot">2,600</span>/oz</span><span data-l="ja">地金価値（1オンス<span data-k="spot">2,600</span>の場合）</span></dt><dd class="melt" data-k="melt">2,600.09</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="s show">
+    <div class="wrap">
+      <h2 data-l="en">Turn your coins into 3D cards and videos</h2>
+      <h2 data-l="ja">集めたコインを、回る3Dのカードと動画に</h2>
+      <p class="intro" data-l="en">Photograph the front and back of a coin, and the app turns it into a 3D coin you can spin with your finger. Round, oval and square pieces work, including slabs with rounded corners. Choose a reeded, plain, lettered or decorated edge, or use a photo of the real edge. Then make a showcase card, GIF or video to share. Prices and storage locations are never included.</p>
+      <p class="intro" data-l="ja">コインの表と裏を撮ると、指で回せる3Dのコインになります。丸・楕円・角形に対応し、角の丸い鑑定ケース（スラブ）にも合わせられます。縁はギザ・平ら・文字入り・模様から選べ、実物の縁の写真も使えます。そのまま見せる用のカード、GIF、動画を作って共有できます。金額と保管場所は入りません。</p>
+      <figure class="reel">
+        <video src="media/cards.mp4" poster="media/cards-poster.webp" width="1280" height="666" autoplay muted loop playsinline preload="metadata" aria-label="Three showcase cards with spinning 3D coins made in the app"></video>
+        <figcaption><span data-l="en">Cards made in the app from the owner's own coin photos.</span><span data-l="ja">アプリで、持ち主が撮ったコインの写真から作ったカード。</span></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="s">
+    <div class="wrap split">
+      <div>
+        <h2 data-l="en">The math, done for every piece</h2>
+        <h2 data-l="ja">1枚ずつの計算を、全部まとめて</h2>
+        <p class="intro" data-l="en">Melt value is weight × fineness × spot price. Try it here with any coin. In the app, prices update by themselves, and every piece in your collection adds up to one total, with your gain or loss against what you paid.</p>
+        <p class="intro" data-l="ja">地金価値は「重さ × 品位 × 相場」です。ここで試してみてください。アプリでは相場が自動で更新され、コレクション全体の合計と、買った値段との差まで出します。</p>
+      </div>
+      <div class="calc">
+        <div class="metals" role="group" aria-label="Example coins">
+          <button type="button" data-m="ag" aria-pressed="true"><img src="coin-silver-240.webp" alt=""><span data-l="en">1 oz silver</span><span data-l="ja">銀貨 1オンス</span></button>
+          <button type="button" data-m="au"><img src="coin-gold-240.webp" alt=""><span data-l="en">1 oz gold</span><span data-l="ja">金貨 1オンス</span></button>
+          <button type="button" data-m="pt"><img src="coin-platinum-240.webp" alt=""><span data-l="en">1 oz platinum</span><span data-l="ja">プラチナ貨 1オンス</span></button>
+        </div>
+        <div class="row">
+          <div><label for="w"><span data-l="en">Weight</span><span data-l="ja">重さ</span></label><input id="w" inputmode="decimal" value="31.103"></div>
+          <div><label for="u"><span data-l="en">Unit</span><span data-l="ja">単位</span></label><select id="u"><option value="g">g</option><option value="oz">troy oz</option></select></div>
+        </div>
+        <div class="row">
+          <div><label for="f"><span data-l="en">Fineness</span><span data-l="ja">品位</span></label><input id="f" inputmode="decimal" value="0.999"></div>
+          <div><label for="p"><span data-l="en">Spot price per troy oz</span><span data-l="ja">相場（1トロイオンスあたり）</span></label><input id="p" inputmode="decimal" value="30"></div>
+        </div>
+        <div class="out">
+          <div><div class="k" data-l="en">Melt value</div><div class="k" data-l="ja">地金価値</div><div class="net" id="net"></div></div>
+          <div class="v" id="melt" aria-live="polite">—</div>
+        </div>
+        <p class="fine" data-l="en">Weights and fineness are those of these coins. The spot price is an example you can change, not a live quote. The result is in the same currency as the price you type.</p>
+        <p class="fine" data-l="ja">重さと品位は、写真のコインのものです。相場は書き換えられる例の値で、今の相場ではありません。結果は、入れた相場と同じ通貨で出ます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="wrap split">
+      <div>
+        <h2 data-l="en">Your catalogs, searchable by what you know</h2>
+        <h2 data-l="ja">お持ちのカタログを、分かることから探す</h2>
+        <p class="intro" data-l="en">Import the PDF coin catalogs you own and search up to 12 at once by country, year, denomination, metal, weight or KM number. Each match shows the coin's photo, and the page opens with the entry outlined. Indexing happens on your device.</p>
+        <p class="intro" data-l="ja">お持ちの PDF カタログを取り込むと、国・年号・額面・材質・重さ・KM 番号などで、最大12冊をまとめて検索できます。見つかった項目は写真つきで並び、ページを開くとそのコインを枠で囲みます。索引は端末の中で作ります。</p>
+      </div>
+      <div class="search">
+        <div class="field"><span class="chip" data-l="en">United States</span><span class="chip" data-l="ja">アメリカ</span><span class="chip" data-l="en">1 oz</span><span class="chip" data-l="ja">1オンス</span><span class="chip" data-l="en">bullion</span><span class="chip" data-l="ja">地金型</span></div>
+        <ul class="hits">
+          <li><img class="thumb" src="coin-silver-240.webp" alt=""><div><b data-l="en">United States, 1 dollar, 2006</b><b data-l="ja">アメリカ　1ドル　2006年</b><span data-l="en">Silver .999, 31.10 g</span><span data-l="ja">銀 .999、31.10 g</span></div></li>
+          <li><img class="thumb" src="coin-gold-240.webp" alt=""><div><b data-l="en">United States, 50 dollars, 2006</b><b data-l="ja">アメリカ　50ドル　2006年</b><span data-l="en">Gold .9167, 33.93 g</span><span data-l="ja">金 .9167、33.93 g</span></div></li>
+          <li><img class="thumb" src="coin-platinum-240.webp" alt=""><div><b data-l="en">United States, 100 dollars, 2005</b><b data-l="ja">アメリカ　100ドル　2005年</b><span data-l="en">Platinum .9995, 31.12 g</span><span data-l="ja">プラチナ .9995、31.12 g</span></div></li>
+        </ul>
+        <p class="cap" data-l="en">Illustration. No catalog data is included with the app.</p>
+        <p class="cap" data-l="ja">画面はイメージです。アプリにカタログのデータは入っていません。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="wrap">
+      <h2 data-l="en">Built for people who keep metal at home</h2>
+      <h2 data-l="ja">金属を手元で持つ人のために</h2>
+      <div class="ledger">
+        <div><h3 data-l="en">Snap and add</h3><h3 data-l="ja">撮って登録</h3>
+          <p data-l="en">Obverse, reverse and up to 4 more photos per piece. Text on grading slab labels is read for you.</p>
+          <p data-l="ja">表・裏のほかに、1点につき4枚まで写真を残せます。鑑定ケースのラベルの文字も読み取ります。</p></div>
+        <div><h3 data-l="en">Price alerts</h3><h3 data-l="ja">相場の通知</h3>
+          <p data-l="en">Get notified when gold or silver passes the level you set.</p>
+          <p data-l="ja">金や銀の相場が、決めた値を超えたら知らせます。</p></div>
+        <div><h3 data-l="en">Storage you can find again</h3><h3 data-l="ja">保管場所が分かる</h3>
+          <p data-l="en">Folders for each safe, box or tube, and QR labels to stick on them.</p>
+          <p data-l="ja">金庫・箱・チューブごとにフォルダで分け、貼っておく QR ラベルも作れます。</p></div>
+        <div><h3 data-l="en">Locked and backed up</h3><h3 data-l="ja">ロックとバックアップ</h3>
+          <p data-l="en">Face ID or a hardware key (YubiKey), and password-encrypted automatic backups.</p>
+          <p data-l="ja">Face ID や物理キー（YubiKey）でロックし、パスワードで暗号化した自動バックアップを取ります。</p></div>
+        <div><h3 data-l="en">For your family, later</h3><h3 data-l="ja">家族への引き継ぎ</h3>
+          <p data-l="en">Create an inventory PDF and handover notes, so the people after you know what you had and where.</p>
+          <p data-l="ja">財産目録の PDF と引き継ぎ資料を作れます。何をどこに持っていたか、家族に伝わります。</p></div>
+        <div><h3 data-l="en">AI lookup, if you want it</h3><h3 data-l="ja">AI で調べる（任意）</h3>
+          <p data-l="en">Add your own Gemini or OpenAI key to identify coins from photos. The app shows, with pictures, how to get one.</p>
+          <p data-l="ja">ご自身の Gemini や OpenAI のキーで、写真からコインを推定できます。キーの取り方は、アプリが画像で案内します。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="wrap">
+      <h2 data-l="en">Questions</h2>
+      <h2 data-l="ja">よくある質問</h2>
+      <div class="faq">
+        <details><summary><span data-l="en">Do I need an account?</span><span data-l="ja">アカウントは必要ですか？</span></summary>
+          <p data-l="en">No. There is no sign-up. Your records are stored on your device and are never sent to the developer.</p>
+          <p data-l="ja">いりません。登録はなく、記録は端末の中に保存され、開発者に送られることはありません。</p></details>
+        <details><summary><span data-l="en">Does the app include a coin catalog?</span><span data-l="ja">カタログは入っていますか？</span></summary>
+          <p data-l="en">No. You import PDF catalogs you own, such as e-book editions. PDFs that contain text can be searched; scanned image-only PDFs cannot.</p>
+          <p data-l="ja">入っていません。電子書籍など、正規に入手した PDF を取り込んで使います。文字の入った PDF は検索でき、スキャンした画像だけの PDF は検索できません。</p></details>
+        <details><summary><span data-l="en">Is it free?</span><span data-l="ja">無料ですか？</span></summary>
+          <p data-l="en">The free version holds up to 50 pieces. A one-time purchase unlocks more pieces and inventory PDF export. There is no subscription.</p>
+          <p data-l="ja">無料版で50点まで登録できます。買い切りの有料版で、51点以上の登録と財産目録の出力が使えます。月額の支払いはありません。</p></details>
+        <details><summary><span data-l="en">Do I need an AI key?</span><span data-l="ja">AI のキーは必要ですか？</span></summary>
+          <p data-l="en">Only for identifying coins from photos with AI, which is optional. Everything else works without a key.</p>
+          <p data-l="ja">写真から AI で調べるときだけ必要で、使わなくても構いません。ほかの機能はキーなしで使えます。</p></details>
+        <details><summary><span data-l="en">Can I share my coins without showing their value?</span><span data-l="ja">金額を見せずに、コインを人に見せられますか？</span></summary>
+          <p data-l="en">Yes. Showcase cards, GIFs and videos show the coin, its name and date, but never prices or where you keep it.</p>
+          <p data-l="ja">できます。見せる用のカード・GIF・動画には、コインと名前・年号だけが入り、金額や保管場所は入りません。</p></details>
+        <details><summary><span data-l="en">Which devices does it run on?</span><span data-l="ja">どの端末で使えますか？</span></summary>
+          <p data-l="en">iPhone, iPad and Windows today. An Android version is in testing.</p>
+          <p data-l="ja">今は iPhone・iPad・Windows で使えます。Android 版はテスト中です。</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p data-l="en">"KM" refers to catalog numbers (KM#). Bullion Assets Manager is an independent app and is not affiliated with any catalog publisher. Please use PDFs you have obtained legitimately.</p>
+    <p data-l="ja">「KM」はカタログ番号（KM#）を指す名称です。本アプリは個人が開発したもので、カタログの発行元とは関係がありません。正当に入手した PDF をご利用ください。</p>
+    <p data-l="en">Coin photos: United States Mint, public domain, via Wikimedia Commons. Their use does not mean the United States Mint endorses this app.</p>
+    <p data-l="ja">コインの写真：アメリカ合衆国造幣局（パブリックドメイン、ウィキメディア・コモンズより）。写真の使用は、造幣局が本アプリを推薦していることを意味しません。</p>
+    <p><a href="../"><span data-l="en">Privacy policy</span><span data-l="ja">プライバシーポリシー</span></a>&emsp;© TYM software</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var saved = null; try { saved = localStorage.getItem('bam-lang'); } catch (e) {}
+  var q = new URLSearchParams(location.search).get('lang');
+  var lang = q || saved || ((navigator.language || 'en').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en');
+  var OZ = 31.1034768;
+  function ja() { return document.documentElement.lang === 'ja'; }
+  function num(id) { var v = parseFloat(String(document.getElementById(id).value).replace(/,/g, '')); return isFinite(v) ? v : NaN; }
+  function fmt(v) { return v.toLocaleString(ja() ? 'ja-JP' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function calc() {
+    var w = num('w'), f = num('f'), p = num('p'), unit = document.getElementById('u').value;
+    if (f > 1) f = f / 1000;
+    var net = (unit === 'oz' ? w * OZ : w) * f, melt = net / OZ * p;
+    var ok = isFinite(melt) && melt >= 0;
+    document.getElementById('melt').textContent = ok ? fmt(melt) : '—';
+    document.getElementById('net').textContent = ok ? (ja() ? '正味 ' : 'Net ') + fmt(net) + ' g' : '';
+  }
+  function set(l) {
+    document.documentElement.lang = l;
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.set === l); });
+    try { localStorage.setItem('bam-lang', l); } catch (e) {}
+    calc();
+    document.dispatchEvent(new Event('bam-lang'));
+  }
+  document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.set); }); });
+  var P = { ag:{w:'31.103',f:'0.999',p:'30'}, au:{w:'33.931',f:'0.9167',p:'2600'}, pt:{w:'31.120',f:'0.9995',p:'950'} };
+  document.querySelectorAll('.metals button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var m = P[b.dataset.m]; document.getElementById('w').value = m.w; document.getElementById('f').value = m.f; document.getElementById('p').value = m.p; document.getElementById('u').value = 'g';
+      document.querySelectorAll('.metals button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      calc();
+    });
+  });
+  var coins = document.getElementById('coins');
+  if (coins && !matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(pointer:fine)').matches) {
+    var base = { 'c-pt':-12, 'c-ag':9, 'c-au':0 };
+    document.querySelector('.hero').addEventListener('pointermove', function (e) {
+      var r = coins.getBoundingClientRect(), dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+      coins.querySelectorAll('.c').forEach(function (c, i) {
+        var k = (i + 1) * 6;
+        c.style.transform = 'translate(' + (dx * k).toFixed(1) + 'px,' + (dy * k).toFixed(1) + 'px) rotate(' + (base[c.classList[1]] + dx * 4).toFixed(1) + 'deg)';
+      });
+    });
+  }
+  ['w', 'f', 'p', 'u'].forEach(function (id) { document.getElementById(id).addEventListener('input', calc); });
+  set(lang === 'ja' ? 'ja' : 'en');
+})();
+</script>
+<script type="module" src="coin3d.js?v=20261230b"></script>
+</body>
+</html>
